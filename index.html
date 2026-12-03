@@ -1,0 +1,2606 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorium Fisika Digital: Dinamika Gerak Rotasi – Keseimbangan Benda Tegar</title>
+  <style>
+    /* ==========================================================================
+       1. VARIABEL WARNA & RESET DASAR (UI/UX LABORATORIUM DIGITAL)
+       ========================================================================== */
+    :root {
+      --navy-dark: #0a192f;
+      --navy-main: #112240;
+      --navy-light: #1d3557;
+      --accent-yellow: #ffb703;
+      --accent-yellow-hover: #fb8500;
+      --bg-light: #f4f7fb;
+      --white: #ffffff;
+      --text-dark: #1e293b;
+      --text-muted: #64748b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --border-color: #cbd5e1;
+      --shadow-sm: 0 2px 6px rgba(10, 25, 47, 0.08);
+      --shadow-md: 0 8px 24px rgba(10, 25, 47, 0.12);
+      --radius: 12px;
+      --transition: all 0.25s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      color: var(--text-dark);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       2. HALAMAN BERANDA / DASHBOARD SISWA SEBELUM MASUK (PRE-LOGIN)
+       ========================================================================== */
+    #landing-dashboard {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-light) 100%);
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.5rem;
+    }
+
+    .landing-topbar {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      padding-bottom: 1rem;
+    }
+
+    .badge-kurikulum {
+      background: rgba(255, 183, 3, 0.2);
+      color: var(--accent-yellow);
+      border: 1px solid var(--accent-yellow);
+      padding: 0.35rem 0.9rem;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .teacher-badge {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      text-align: right;
+    }
+
+    .landing-container {
+      max-width: 1200px;
+      width: 100%;
+      margin: 2rem auto;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+
+    .hero-content h1 {
+      font-size: 2.4rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--accent-yellow);
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.5px;
+    }
+
+    .hero-content h2 {
+      font-size: 1.35rem;
+      font-weight: 500;
+      color: var(--white);
+      margin-bottom: 1.2rem;
+    }
+
+    .cp-box {
+      background: rgba(255, 255, 255, 0.08);
+      border-left: 4px solid var(--accent-yellow);
+      padding: 1rem 1.2rem;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+      font-size: 0.92rem;
+      color: #e2e8f0;
+    }
+
+    /* Grid Ilustrasi 4 Konsep Keseimbangan Benda Tegar */
+    .illustration-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.8rem;
+      margin-top: 1rem;
+    }
+
+    .illus-card {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 0.8rem 0.5rem;
+      text-align: center;
+      transition: var(--transition);
+    }
+
+    .illus-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent-yellow);
+      background: rgba(255, 183, 3, 0.12);
+    }
+
+    .illus-card svg {
+      width: 64px;
+      height: 52px;
+      margin-bottom: 0.4rem;
+    }
+
+    .illus-card span {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    /* Form Login / Identitas Peserta Didik */
+    .login-card {
+      background: var(--white);
+      color: var(--text-dark);
+      padding: 2rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      border-top: 6px solid var(--accent-yellow);
+    }
+
+    .login-card h3 {
+      color: var(--navy-dark);
+      font-size: 1.35rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .login-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 1.3rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.88rem;
+      margin-bottom: 0.35rem;
+      color: var(--navy-main);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border: 1.5px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: var(--transition);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--navy-light);
+      box-shadow: 0 0 0 3px rgba(29, 53, 87, 0.15);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent-yellow);
+      color: var(--navy-dark);
+      border: none;
+      padding: 0.9rem 1.2rem;
+      font-size: 1rem;
+      font-weight: 800;
+      border-radius: 8px;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-yellow-hover);
+      color: var(--white);
+      transform: translateY(-2px);
+    }
+
+    .landing-footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: #94a3b8;
+      margin-top: 1.5rem;
+    }
+
+    /* ==========================================================================
+       3. APLIKASI UTAMA (SETELAH MASUK)
+       ========================================================================== */
+    #main-app {
+      display: none;
+      min-height: 100vh;
+      flex-direction: column;
+    }
+
+    /* Header Aplikasi */
+    .app-header {
+      background: var(--navy-dark);
+      color: var(--white);
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-md);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      background: var(--accent-yellow);
+      color: var(--navy-dark);
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.2rem;
+    }
+
+    .brand-text h1 {
+      font-size: 1.05rem;
+      color: var(--accent-yellow);
+      line-height: 1.2;
+    }
+
+    .brand-text span {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+
+    .student-status-bar {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .student-pill {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 0.35rem 0.85rem;
+      border-radius: 50px;
+      font-size: 0.83rem;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .progress-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+    }
+
+    .progress-bar-bg {
+      width: 110px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-yellow);
+      transition: width 0.4s ease;
+    }
+
+    .btn-sm {
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      border: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-outline-light {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      color: var(--white);
+    }
+
+    .btn-outline-light:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Navigasi Tab Utama */
+    .nav-tabs {
+      background: var(--navy-main);
+      padding: 0 1.5rem;
+      display: flex;
+      gap: 0.4rem;
+      overflow-x: auto;
+      border-bottom: 3px solid var(--accent-yellow);
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      padding: 0.85rem 1.1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      border-bottom: 3px solid transparent;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .nav-tab:hover {
+      color: var(--white);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-tab.active {
+      color: var(--navy-dark);
+      background: var(--accent-yellow);
+      border-radius: 8px 8px 0 0;
+    }
+
+    .check-badge {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      line-height: 16px;
+      text-align: center;
+      border-radius: 50%;
+      background: var(--success);
+      color: white;
+      font-size: 0.7rem;
+      display: none;
+    }
+
+    .check-badge.done {
+      display: inline-block;
+    }
+
+    /* Kontainer Konten Tab */
+    .main-container {
+      max-width: 1200px;
+      width: 100%;
+      margin: 1.5rem auto;
+      padding: 0 1.2rem;
+      flex: 1;
+    }
+
+    .tab-section {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Kartu Umum */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid #e2e8f0;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      border-bottom: 2px solid var(--bg-light);
+      padding-bottom: 0.9rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .card-title {
+      color: var(--navy-dark);
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       4. MODUL MATERI PEMBELAJARAN INTERAKTIF
+       ========================================================================== */
+    .materi-subnav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .sub-pill {
+      padding: 0.55rem 1rem;
+      border-radius: 50px;
+      border: 1.5px solid var(--navy-light);
+      background: var(--white);
+      color: var(--navy-dark);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .sub-pill.active, .sub-pill:hover {
+      background: var(--navy-dark);
+      color: var(--accent-yellow);
+    }
+
+    .materi-pane {
+      display: none;
+    }
+
+    .materi-pane.active {
+      display: block;
+    }
+
+    .formula-box {
+      background: var(--navy-dark);
+      color: var(--accent-yellow);
+      padding: 1rem 1.5rem;
+      border-radius: 10px;
+      font-size: 1.35rem;
+      font-weight: 700;
+      text-align: center;
+      margin: 1rem 0;
+      letter-spacing: 1px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .formula-box span {
+      display: block;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      font-weight: 400;
+      margin-top: 0.3rem;
+      letter-spacing: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .info-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--navy-light);
+      padding: 1rem;
+      border-radius: 8px;
+    }
+
+    .example-box {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-left: 4px solid var(--accent-yellow);
+      padding: 1rem;
+      border-radius: 8px;
+      margin-top: 1rem;
+    }
+
+    .reflection-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-top: 1rem;
+    }
+
+    .app-example-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .app-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 1rem;
+      background: #ffffff;
+      transition: var(--transition);
+    }
+
+    .app-item:hover {
+      border-color: var(--navy-light);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .app-item h4 {
+      color: var(--navy-dark);
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* ==========================================================================
+       5. LABORATORIUM SIMULASI INTERAKTIF (CANVAS & KONTROL)
+       ========================================================================== */
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .canvas-container {
+      background: #0f172a;
+      border-radius: 12px;
+      padding: 0.75rem;
+      border: 2px solid var(--navy-light);
+      position: relative;
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    }
+
+    .sim-controls {
+      background: #f8fafc;
+      padding: 1.2rem;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .control-group {
+      margin-bottom: 1rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px dashed #cbd5e1;
+    }
+
+    .control-group:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 0.88rem;
+      margin-bottom: 0.3rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--navy-dark);
+      cursor: pointer;
+    }
+
+    .status-banner {
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+      font-weight: 700;
+      text-align: center;
+      margin-top: 1rem;
+      font-size: 0.95rem;
+    }
+
+    .status-balanced {
+      background: #d1fae5;
+      color: #065f46;
+      border: 1.5px solid #10b981;
+    }
+
+    .status-unbalanced {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1.5px solid #ef4444;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+
+    .btn-navy {
+      background: var(--navy-dark);
+      color: var(--white);
+      border: none;
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: var(--transition);
+    }
+
+    .btn-navy:hover {
+      background: var(--navy-light);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text-dark);
+      border: none;
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: var(--transition);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    /* ==========================================================================
+       6. EKSPERIMEN VIRTUAL & INTEGRASI GOOGLE DOCS LKPD
+       ========================================================================== */
+    .step-list {
+      counter-reset: step-counter;
+      list-style: none;
+      margin: 1rem 0;
+    }
+
+    .step-list li {
+      counter-increment: step-counter;
+      position: relative;
+      padding-left: 2.3rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.93rem;
+    }
+
+    .step-list li::before {
+      content: counter(step-counter);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 24px;
+      height: 24px;
+      background: var(--navy-dark);
+      color: var(--accent-yellow);
+      border-radius: 50%;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .docs-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      background: #eff6ff;
+      padding: 1rem;
+      border-radius: 10px;
+      border: 1px solid #bfdbfe;
+      margin-bottom: 1.2rem;
+      align-items: center;
+    }
+
+    table.obs-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.88rem;
+    }
+
+    table.obs-table th, table.obs-table td {
+      border: 1px solid #cbd5e1;
+      padding: 0.6rem;
+      text-align: center;
+    }
+
+    table.obs-table th {
+      background: var(--navy-dark);
+      color: var(--white);
+    }
+
+    table.obs-table input {
+      width: 100%;
+      padding: 0.35rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       7. EVALUASI HOTS & TIMER
+       ========================================================================== */
+    .eval-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--navy-dark);
+      color: var(--white);
+      padding: 0.9rem 1.2rem;
+      border-radius: 10px;
+      margin-bottom: 1.2rem;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
+
+    .timer-badge {
+      background: var(--accent-yellow);
+      color: var(--navy-dark);
+      font-weight: 800;
+      padding: 0.4rem 0.9rem;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 1.05rem;
+    }
+
+    .question-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.6rem;
+      font-size: 0.8rem;
+    }
+
+    .q-badge {
+      background: #e0e7ff;
+      color: #1e3a8a;
+      padding: 0.2rem 0.65rem;
+      border-radius: 50px;
+      font-weight: 700;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .option-label:hover {
+      background: #f8fafc;
+      border-color: var(--navy-light);
+    }
+
+    .reason-input {
+      width: 100%;
+      margin-top: 0.6rem;
+      padding: 0.65rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      resize: vertical;
+    }
+
+    .feedback-box {
+      margin-top: 0.8rem;
+      padding: 0.85rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .feedback-correct {
+      background: #d1fae5;
+      border-left: 4px solid #10b981;
+      color: #065f46;
+    }
+
+    .feedback-wrong {
+      background: #fee2e2;
+      border-left: 4px solid #ef4444;
+      color: #991b1b;
+    }
+
+    /* Hasil Evaluasi */
+    .result-summary {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy-light));
+      color: var(--white);
+      padding: 1.8rem;
+      border-radius: 12px;
+      margin-top: 1.5rem;
+      display: none;
+    }
+
+    .score-circle {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 6px solid var(--accent-yellow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--accent-yellow);
+    }
+
+    /* ==========================================================================
+       8. MODAL PETUNJUK & PRINT STYLES
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 25, 47, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 1rem;
+    }
+
+    .modal-box {
+      background: var(--white);
+      max-width: 600px;
+      width: 100%;
+      border-radius: 12px;
+      padding: 1.5rem;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    @media (max-width: 900px) {
+      .landing-container, .sim-layout, .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .illustration-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      .app-header, .nav-tabs, .btn-group, .btn-primary, .btn-navy, .btn-secondary, #landing-dashboard {
+        display: none !important;
+      }
+      #main-app {
+        display: block !important;
+      }
+      .tab-section {
+        display: none !important;
+      }
+      #tab-evaluasi {
+        display: block !important;
+      }
+      .result-summary {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 2px solid #000000 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       BAGIAN 1: DASHBOARD SISWA SEBELUM MASUK (PRE-LOGIN & IDENTITAS)
+       ======================================================================== -->
+  <section id="landing-dashboard">
+    <div class="landing-topbar">
+      <div class="badge-kurikulum">KURIKULUM MERDEKA • FISIKA KELAS X SMA</div>
+      <div class="teacher-badge" id="landing-teacher-info">
+        Pengampu: <strong>Guru Fisika SMA</strong> | Tahun Ajaran 2026/2027
+      </div>
+    </div>
+
+    <div class="landing-container">
+      <!-- Kolom Kiri: Judul, Capaian Pembelajaran & Ilustrasi Interaktif -->
+      <div class="hero-content">
+        <h1>LABORATORIUM FISIKA DIGITAL</h1>
+        <h2>Dinamika Gerak Rotasi – Keseimbangan Benda Tegar</h2>
+
+        <div class="cp-box">
+          <strong>Capaian Pembelajaran:</strong><br />
+          Peserta didik mampu memahami, menganalisis, dan menerapkan konsep momen gaya (torsi) serta syarat keseimbangan benda tegar dalam memecahkan permasalahan kehidupan sehari-hari melalui penalaran ilmiah dan eksperimen virtual.
+        </div>
+
+        <p style="font-size: 0.9rem; color: #cbd5e1; margin-bottom: 0.5rem;">
+          Eksplorasi fenomena keseimbangan benda tegar di sekitar kita:
+        </p>
+
+        <!-- 4 Ilustrasi SVG: Jungkat-jungkit, Pintu, Tangga, Tuas -->
+        <div class="illustration-grid">
+          <div class="illus-card">
+            <svg viewBox="0 0 100 80">
+              <polygon points="50,48 38,72 62,72" fill="#ffb703"/>
+              <line x1="12" y1="45" x2="88" y2="45" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+              <rect x="16" y="29" width="14" height="14" rx="2" fill="#38bdf8"/>
+              <rect x="70" y="29" width="14" height="14" rx="2" fill="#fb7185"/>
+            </svg>
+            <span>Jungkat-Jungkit</span>
+          </div>
+
+          <div class="illus-card">
+            <svg viewBox="0 0 100 80">
+              <rect x="28" y="10" width="44" height="62" fill="none" stroke="#94a3b8" stroke-width="3"/>
+              <polygon points="28,10 64,18 64,66 28,72" fill="#38bdf8" opacity="0.85"/>
+              <circle cx="57" cy="42" r="3.5" fill="#ffb703"/>
+              <circle cx="28" cy="20" r="3" fill="#ffffff"/>
+              <circle cx="28" cy="60" r="3" fill="#ffffff"/>
+            </svg>
+            <span>Engsel &amp; Gagang Pintu</span>
+          </div>
+
+          <div class="illus-card">
+            <svg viewBox="0 0 100 80">
+              <line x1="25" y1="10" x2="25" y2="72" stroke="#94a3b8" stroke-width="4"/>
+              <line x1="20" y1="72" x2="85" y2="72" stroke="#94a3b8" stroke-width="4"/>
+              <line x1="25" y1="18" x2="72" y2="72" stroke="#ffb703" stroke-width="5" stroke-linecap="round"/>
+              <line x1="35" y1="30" x2="43" y2="30" stroke="#ffffff" stroke-width="2"/>
+              <line x1="48" y1="45" x2="56" y2="45" stroke="#ffffff" stroke-width="2"/>
+              <line x1="60" y1="59" x2="68" y2="59" stroke="#ffffff" stroke-width="2"/>
+            </svg>
+            <span>Tangga Bersandar</span>
+          </div>
+
+          <div class="illus-card">
+            <svg viewBox="0 0 100 80">
+              <polygon points="34,54 26,72 42,72" fill="#94a3b8"/>
+              <line x1="15" y1="62" x2="86" y2="34" stroke="#ffb703" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="20" cy="52" r="9" fill="#fb7185"/>
+              <path d="M84,16 L84,30 M79,25 L84,31 L89,25" stroke="#38bdf8" stroke-width="3" fill="none"/>
+            </svg>
+            <span>Tuas &amp; Pengungkit</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kolom Kanan: Form Identitas Peserta Didik -->
+      <div class="login-card">
+        <h3>Masuk Ruang Praktikum</h3>
+        <p>Lengkapi identitas diri untuk memulai pembelajaran, menyimpan progres, dan merekam hasil praktikum.</p>
+
+        <form id="student-login-form">
+          <div class="form-group">
+            <label for="input-nama">Nama Lengkap Peserta Didik *</label>
+            <input type="text" id="input-nama" class="form-control" placeholder="Contoh: Ahmad Fauzan" required />
+          </div>
+
+          <div class="form-group">
+            <label for="input-kelas">Kelas *</label>
+            <select id="input-kelas" class="form-control" required>
+              <option value="">-- Pilih Kelas --</option>
+              <option value="X-1">X-1</option>
+              <option value="X-2">X-2</option>
+              <option value="X-3">X-3</option>
+              <option value="X-4">X-4</option>
+              <option value="X-5">X-5</option>
+              <option value="X-6">X-6</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="input-absen">Nomor Absen *</label>
+            <input type="number" id="input-absen" class="form-control" min="1" max="50" placeholder="Contoh: 12" required />
+          </div>
+
+          <button type="submit" class="btn-primary">
+            🚀 MULAI PEMBELAJARAN
+          </button>
+        </form>
+
+        <div style="margin-top: 1rem; text-align: center;">
+          <button type="button" class="btn-sm btn-secondary" onclick="openGuideModal()">
+            📖 Petunjuk Penggunaan Media
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="landing-footer">
+      Media Pembelajaran Interaktif Fisika SMA • Kompatibel untuk Smartphone, Tablet, dan Laptop
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       BAGIAN 2: APLIKASI UTAMA (LABORATORIUM FISIKA DIGITAL)
+       ======================================================================== -->
+  <div id="main-app">
+    <!-- Header Sticky -->
+    <header class="app-header">
+      <div class="brand-title">
+        <div class="brand-icon">τ</div>
+        <div class="brand-text">
+          <h1>LABORATORIUM FISIKA DIGITAL</h1>
+          <span>Dinamika Gerak Rotasi – Keseimbangan Benda Tegar</span>
+        </div>
+      </div>
+
+      <div class="student-status-bar">
+        <div class="student-pill" id="header-student-info">
+          👤 Siswa | Kelas | Absen
+        </div>
+
+        <div class="progress-wrapper" title="Progres Penyelesaian Belajar">
+          <span>Progres:</span>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="global-progress-bar"></div>
+          </div>
+          <strong id="global-progress-text">0%</strong>
+        </div>
+
+        <button class="btn-sm btn-outline-light" onclick="openGuideModal()">❓ Petunjuk</button>
+        <button class="btn-sm btn-outline-light" onclick="returnToLanding()">🏠 Menu Utama</button>
+      </div>
+    </header>
+
+    <!-- Navigasi Utama 4 Modul -->
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="tab-materi" onclick="switchTab('tab-materi')">
+        📚 1. Materi Pembelajaran <span class="check-badge" id="badge-materi">✓</span>
+      </button>
+      <button class="nav-tab" data-tab="tab-simulasi" onclick="switchTab('tab-simulasi')">
+        ⚖️ 2. Simulasi Interaktif <span class="check-badge" id="badge-simulasi">✓</span>
+      </button>
+      <button class="nav-tab" data-tab="tab-eksperimen" onclick="switchTab('tab-eksperimen')">
+        🔬 3. Eksperimen Virtual &amp; LKPD <span class="check-badge" id="badge-eksperimen">✓</span>
+      </button>
+      <button class="nav-tab" data-tab="tab-evaluasi" onclick="switchTab('tab-evaluasi')">
+        📝 4. Evaluasi HOTS <span class="check-badge" id="badge-evaluasi">✓</span>
+      </button>
+    </nav>
+
+    <!-- Kontainer Utama -->
+    <main class="main-container">
+
+      <!-- ====================================================================
+           TAB 1: MENU MATERI PEMBELAJARAN INTERAKTIF
+           ==================================================================== -->
+      <section id="tab-materi" class="tab-section active">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Modul Materi: Keseimbangan Benda Tegar</h2>
+              <p style="font-size: 0.88rem; color: var(--text-muted);">
+                Pelajari setiap sub-materi A hingga E dan selesaikan kuis refleksi singkat untuk menandai progres materi.
+              </p>
+            </div>
+            <button class="btn-navy" onclick="markMateriComplete()">✅ Tandai Materi Selesai</button>
+          </div>
+
+          <!-- Sub-navigasi Materi A - E -->
+          <div class="materi-subnav">
+            <button class="sub-pill active" onclick="switchMateriPane('mat-a', this)">A. Pengertian Benda Tegar</button>
+            <button class="sub-pill" onclick="switchMateriPane('mat-b', this)">B. Syarat Keseimbangan</button>
+            <button class="sub-pill" onclick="switchMateriPane('mat-c', this)">C. Momen Gaya (Torsi)</button>
+            <button class="sub-pill" onclick="switchMateriPane('mat-d', this)">D. Jenis Keseimbangan</button>
+            <button class="sub-pill" onclick="switchMateriPane('mat-e', this)">E. Penerapan Sehari-hari</button>
+          </div>
+
+          <!-- MATERI A: PENGERTIAN KESEIMBANGAN BENDA TEGAR -->
+          <div id="mat-a" class="materi-pane active">
+            <h3>A. Pengertian Keseimbangan Benda Tegar</h3>
+            <div class="grid-2" style="margin-top: 0.8rem; align-items: center;">
+              <div>
+                <p>
+                  <strong>Benda tegar</strong> adalah benda yang tidak mengalami perubahan bentuk (deformasi) ketika diberikan gaya luar. Jarak antarpartikel penyusun benda tegar selalu tetap baik saat diam maupun bergerak.
+                </p>
+                <p style="margin-top: 0.6rem;">
+                  <strong>Keseimbangan benda tegar</strong> adalah kondisi di mana suatu benda tegar tidak mengalami perubahan gerak translasi (tidak bergeser/percepatan linear $a = 0$) maupun gerak rotasi (tidak berputar/percepatan sudut $\alpha = 0$).
+                </p>
+                <div class="info-box" style="margin-top: 0.8rem;">
+                  <strong>Dua Jenis Keseimbangan:</strong>
+                  <ul style="margin-left: 1.2rem; margin-top: 0.3rem;">
+                    <li><strong>Keseimbangan Statis:</strong> Benda dalam keadaan diam total ($v = 0$ dan $\omega = 0$). Contoh: Jembatan gantung, tangga bersandar diam.</li>
+                    <li><strong>Keseimbangan Dinamis:</strong> Benda bergerak dengan kecepatan linear konstan ($v = \text{tetap}$) dan kecepatan sudut konstan ($\omega = \text{tetap}$).</li>
+                  </ul>
+                </div>
+              </div>
+              <div style="text-align: center; background: #f8fafc; padding: 1rem; border-radius: 10px; border: 1px solid #e2e8f0;">
+                <svg viewBox="0 0 280 140" style="max-width: 100%; height: auto;">
+                  <rect x="40" y="55" width="200" height="24" rx="4" fill="#1d3557"/>
+                  <circle cx="60" cy="67" r="4" fill="#ffb703"/>
+                  <circle cx="140" cy="67" r="4" fill="#ffb703"/>
+                  <circle cx="220" cy="67" r="4" fill="#ffb703"/>
+                  <line x1="60" y1="67" x2="140" y2="67" stroke="#ffb703" stroke-dasharray="4"/>
+                  <text x="140" y="35" text-anchor="middle" font-size="12" font-weight="bold" fill="#0a192f">Jarak Antarpartikel Tetap (Benda Tegar)</text>
+                  <text x="140" y="105" text-anchor="middle" font-size="11" fill="#475569">v = 0 (Tidak Bergeser) &amp; ω = 0 (Tidak Berputar)</text>
+                </svg>
+              </div>
+            </div>
+            <div class="reflection-box">
+              <strong>🤔 Pertanyaan Reflektif A:</strong> Mengapa plastisin yang diremas tidak termasuk benda tegar, sedangkan batang besi baja termasuk benda tegar?
+            </div>
+          </div>
+
+          <!-- MATERI B: SYARAT KESEIMBANGAN BENDA TEGAR -->
+          <div id="mat-b" class="materi-pane">
+            <h3>B. Syarat Keseimbangan Benda Tegar</h3>
+            <p style="margin-top: 0.5rem;">
+              Agar suatu benda tegar berada dalam keadaan setimbang statis sepenuhnya, harus dipenuhi <strong>dua syarat mutlak</strong> secara bersamaan:
+            </p>
+
+            <div class="grid-2" style="margin-top: 0.8rem;">
+              <div class="info-box">
+                <h4>1. Syarat Keseimbangan Translasi</h4>
+                <div class="formula-box">
+                  ΣF = 0
+                  <span>(ΣFx = 0 dan ΣFy = 0)</span>
+                </div>
+                <p>
+                  Resultan seluruh gaya yang bekerja pada benda sama dengan nol. Artinya, gaya ke kanan sama dengan gaya ke kiri ($\Sigma F_x = 0$), dan gaya ke atas sama dengan gaya ke bawah ($\Sigma F_y = 0$). Benda tidak bergerak lurus.
+                </p>
+              </div>
+
+              <div class="info-box">
+                <h4>2. Syarat Keseimbangan Rotasi</h4>
+                <div class="formula-box">
+                  Στ = 0
+                  <span>(τ searah jarum jam = τ berlawanan jarum jam)</span>
+                </div>
+                <p>
+                  Resultan seluruh momen gaya (torsi) terhadap sembarang titik poros sama dengan nol. Artinya, kecenderungan benda berputar searah jarum jam diimbangi penuh oleh kecenderungan berputar berlawanan jarum jam.
+                </p>
+              </div>
+            </div>
+
+            <div class="example-box">
+              <strong>📌 Contoh Perhitungan Syarat Keseimbangan:</strong><br />
+              Sebuah papan homogen bermassa diabaikan ditumpu di tengah. Di ujung kiri ($r_1 = 2\text{ m}$) diletakkan beban $F_1 = 150\text{ N}$. Di sisi kanan ($r_2 = 1,5\text{ m}$) diletakkan beban $F_2 = 200\text{ N}$.<br />
+              • Torsi kiri (berlawanan jarum jam): $\tau_1 = 150 \times 2 = 300\text{ Nm}$<br />
+              • Torsi kanan (searah jarum jam): $\tau_2 = 200 \times 1,5 = 300\text{ Nm}$<br />
+              • Karena $\Sigma\tau = 300 - 300 = 0$, maka papan <strong>setimbang rotasi</strong>. Gaya normal penumpu $N = 150 + 200 = 350\text{ N}$ ke atas sehingga $\Sigma F_y = 0$ (<strong>setimbang translasi</strong>).
+            </div>
+
+            <div class="reflection-box">
+              <strong>🤔 Pertanyaan Reflektif B:</strong> Mungkinkah sebuah benda memenuhi syarat $\Sigma F = 0$, tetapi benda tersebut tetap berputar? Berikan contohnya!
+            </div>
+          </div>
+
+          <!-- MATERI C: KONSEP MOMEN GAYA (TORSI) -->
+          <div id="mat-c" class="materi-pane">
+            <h3>C. Konsep Momen Gaya (Torsi)</h3>
+            <p style="margin-top: 0.5rem;">
+              <strong>Momen gaya (torsi)</strong> dilambangkan dengan huruf Yunani tau ($\tau$), yaitu besaran vektor yang menyatakan keefektifan sebuah gaya untuk memutar suatu benda terhadap titik poros tertentu.
+            </p>
+
+            <div class="formula-box">
+              τ = F × r × sin θ
+              <span>Satuan Internasional (SI) Momen Gaya adalah Newton meter (Nm)</span>
+            </div>
+
+            <div class="grid-3">
+              <div class="info-box">
+                <strong>1. Gaya ($F$)</strong>
+                <p style="font-size: 0.9rem; margin-top: 0.3rem;">
+                  Tarikan atau dorongan yang bekerja pada benda (satuan: Newton / $\text{N}$). Semakin besar gaya $F$, semakin besar torsi yang dihasilkan.
+                </p>
+              </div>
+              <div class="info-box">
+                <strong>2. Lengan Gaya ($r$)</strong>
+                <p style="font-size: 0.9rem; margin-top: 0.3rem;">
+                  Jarak dari titik poros rotasi ke titik tangkap gaya bekerja (satuan: meter / $\text{m}$). Semakin jauh dari poros, semakin mudah benda berputar.
+                </p>
+              </div>
+              <div class="info-box">
+                <strong>3. Sudut ($\theta$)</strong>
+                <p style="font-size: 0.9rem; margin-top: 0.3rem;">
+                  Sudut antara arah gaya $F$ dan vektor lengan gaya $r$. Torsi maksimum terjadi saat gaya tegak lurus ($\theta = 90^\circ \rightarrow \sin 90^\circ = 1$), sehingga $\tau = F \times r$.
+                </p>
+              </div>
+            </div>
+
+            <div class="example-box">
+              <strong>📌 Contoh Perhitungan Torsi:</strong><br />
+              Seorang teknisi menarik kunci pas sepanjang $r = 0,25\text{ m}$ dengan gaya $F = 80\text{ N}$ membentuk sudut $\theta = 30^\circ$ terhadap batang kunci pas ($\sin 30^\circ = 0,5$).<br />
+              <strong>Penyelesaian:</strong><br />
+              $\tau = F \times r \times \sin \theta = 80\text{ N} \times 0,25\text{ m} \times 0,5 = \mathbf{10\text{ Nm}}$.
+            </div>
+
+            <div class="reflection-box">
+              <strong>🤔 Pertanyaan Reflektif C:</strong> Jika kamu mendorong pintu tepat pada garis engselnya ($r = 0$) atau mendorong searah bidang daun pintu ($\theta = 0^\circ$), berapakah momen gaya yang dihasilkan?
+            </div>
+          </div>
+
+          <!-- MATERI D: JENIS-JENIS KESEIMBANGAN -->
+          <div id="mat-d" class="materi-pane">
+            <h3>D. Jenis-Jenis Keseimbangan Benda Tegar</h3>
+            <p style="margin-top: 0.5rem;">
+              Berdasarkan kedudukan titik beratnya setelah diberikan gangguan kecil, keseimbangan statis dibagi menjadi tiga jenis:
+            </p>
+
+            <div class="grid-3" style="margin-top: 1rem;">
+              <div class="info-box" style="text-align: center;">
+                <svg viewBox="0 0 140 80" width="130" height="75">
+                  <path d="M20,25 Q70,85 120,25" fill="none" stroke="#1d3557" stroke-width="3"/>
+                  <circle cx="70" cy="46" r="10" fill="#10b981"/>
+                  <circle cx="70" cy="46" r="2.5" fill="#ffffff"/>
+                </svg>
+                <h4>1. Keseimbangan Stabil</h4>
+                <p style="font-size: 0.86rem; text-align: left; margin-top: 0.4rem;">
+                  Jika diberi gangguan kecil, posisi <strong>titik berat naik</strong>. Ketika gangguan dihilangkan, benda akan kembali ke posisi setimbang semula. Contoh: Kelereng di dasar mangkuk cekung.
+                </p>
+              </div>
+
+              <div class="info-box" style="text-align: center;">
+                <svg viewBox="0 0 140 80" width="130" height="75">
+                  <path d="M20,65 Q70,10 120,65" fill="none" stroke="#1d3557" stroke-width="3"/>
+                  <circle cx="70" cy="26" r="10" fill="#ef4444"/>
+                  <circle cx="70" cy="26" r="2.5" fill="#ffffff"/>
+                </svg>
+                <h4>2. Keseimbangan Labil</h4>
+                <p style="font-size: 0.86rem; text-align: left; margin-top: 0.4rem;">
+                  Jika diberi gangguan kecil, posisi <strong>titik berat turun</strong>. Benda tidak dapat kembali ke posisi semula dan terus menjauh/jatuh. Contoh: Kelereng di puncak bukit cembung, pensil berdiri di ujung runcing.
+                </p>
+              </div>
+
+              <div class="info-box" style="text-align: center;">
+                <svg viewBox="0 0 140 80" width="130" height="75">
+                  <line x1="15" y1="56" x2="125" y2="56" stroke="#1d3557" stroke-width="3"/>
+                  <circle cx="70" cy="44" r="10" fill="#ffb703"/>
+                  <circle cx="70" cy="44" r="2.5" fill="#0a192f"/>
+                </svg>
+                <h4>3. Keseimbangan Netral</h4>
+                <p style="font-size: 0.86rem; text-align: left; margin-top: 0.4rem;">
+                  Jika diberi gangguan kecil, posisi <strong>titik berat tetap</strong> (tidak naik maupun turun). Benda setimbang di posisi barunya. Contoh: Bola atau silinder di atas lantai datar.
+                </p>
+              </div>
+            </div>
+
+            <div class="reflection-box">
+              <strong>🤔 Pertanyaan Reflektif D:</strong> Mengapa mobil balap Formula 1 dirancang dengan bodi sangat rendah dan lebar (pusat massa dekat ke aspal)? Jenis keseimbangan apa yang dipertahankan?
+            </div>
+          </div>
+
+          <!-- MATERI E: CONTOH PENERAPAN DALAM KEHIDUPAN SEHARI-HARI -->
+          <div id="mat-e" class="materi-pane">
+            <h3>E. Penerapan Keseimbangan Benda Tegar dalam Kehidupan Sehari-hari</h3>
+            <div class="app-example-grid">
+              <div class="app-item">
+                <h4>1. 🎢 Jungkat-Jungkit</h4>
+                <p style="font-size: 0.88rem;">
+                  Titik tumpu berada di tengah. Anak yang lebih berat harus duduk lebih dekat ke poros ($r$ kecil) agar torsinya sama dengan anak yang lebih ringan di ujung papan ($r$ besar).
+                </p>
+              </div>
+              <div class="app-item">
+                <h4>2. 🚪 Gagang Pintu</h4>
+                <p style="font-size: 0.88rem;">
+                  Gagang pintu dipasang sejauh mungkin dari engsel (poros) untuk memperbesar lengan gaya ($r$), sehingga pintu mudah dibuka hanya dengan gaya dorong kecil.
+                </p>
+              </div>
+              <div class="app-item">
+                <h4>3. 🪜 Tangga Bersandar pada Dinding</h4>
+                <p style="font-size: 0.88rem;">
+                  Agar tidak tergelincir, gaya gesek lantai harus menahan gaya normal dinding ($\Sigma F_x = 0$), dan torsi berat tangga diimbangi torsi gaya normal dinding ($\Sigma\tau = 0$).
+                </p>
+              </div>
+              <div class="app-item">
+                <h4>4. 🔧 Kunci Pas Pembuka Baut</h4>
+                <p style="font-size: 0.88rem;">
+                  Semakin panjang gagang kunci pas ($r$), semakin besar momen gaya ($\tau = F \cdot r$) untuk melonggarkan baut yang berkarat atau sangat kencang.
+                </p>
+              </div>
+              <div class="app-item">
+                <h4>5. 🌉 Konstruksi Jembatan</h4>
+                <p style="font-size: 0.88rem;">
+                  Jembatan dirancang memenuhi keseimbangan statis ($\Sigma F = 0$ dan $\Sigma\tau = 0$) antara beban kendaraan, berat jembatan, dan gaya reaksi tiang penyangga.
+                </p>
+              </div>
+              <div class="app-item">
+                <h4>6. ⚖️ Neraca Dua Lengan</h4>
+                <p style="font-size: 0.88rem;">
+                  Karena lengan kiri dan kanan sama panjang ($r_1 = r_2$), kondisi jarum setimbang ($\Sigma\tau = 0$) memastikan massa benda sama persis dengan massa anak timbangan.
+                </p>
+              </div>
+            </div>
+
+            <div class="reflection-box">
+              <strong>🤔 Pertanyaan Reflektif E:</strong> Mengapa saat tukang bangunan memikul beban berat dengan bambu di bahu, beban yang lebih berat diletakkan lebih dekat ke bahu?
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 2: LABORATORIUM SIMULASI INTERAKTIF
+           ==================================================================== -->
+      <section id="tab-simulasi" class="tab-section">
+        <!-- SIMULASI 1: JUNGKAT-JUNGKIT INTERAKTIF -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Simulasi 1: Jungkat-Jungkit &amp; Keseimbangan Torsi</h2>
+              <p style="font-size: 0.88rem; color: var(--text-muted);">
+                Atur gaya ($F$) dan lengan gaya ($r$) pada sisi kiri dan kanan untuk mencapai kondisi setimbang ($\Sigma\tau = 0$).
+              </p>
+            </div>
+            <span class="badge-kurikulum" style="background: var(--navy-dark);">Rumus: τ = F × r (θ = 90°)</span>
+          </div>
+
+          <div class="sim-layout">
+            <!-- Canvas Animasi Jungkat-Jungkit -->
+            <div>
+              <div class="canvas-container">
+                <canvas id="seesawCanvas" width="640" height="340"></canvas>
+              </div>
+
+              <!-- Panel Status Real-Time -->
+              <div id="seesaw-feedback" class="status-banner status-unbalanced">
+                ⚠️ TIDAK SETIMBANG — Papan berotasi!
+              </div>
+
+              <!-- Kotak Pembahasan Matematis -->
+              <div id="seesaw-explanation" class="example-box" style="display: none;">
+                <strong>📐 Pembahasan Perhitungan Torsi:</strong>
+                <div id="seesaw-math-detail" style="margin-top: 0.4rem; font-size: 0.9rem;"></div>
+              </div>
+            </div>
+
+            <!-- Panel Kontrol Slider -->
+            <div class="sim-controls">
+              <div class="control-group">
+                <h4 style="color: #0284c7; margin-bottom: 0.5rem;">🔵 Sisi Kiri (Berlawanan Jarum Jam / CCW)</h4>
+                <div class="control-label">
+                  <span>Gaya Kiri ($F_1$):</span>
+                  <span id="val-f1">300 N</span>
+                </div>
+                <input type="range" id="slider-f1" min="50" max="600" step="10" value="300" />
+
+                <div class="control-label" style="margin-top: 0.6rem;">
+                  <span>Jarak ke Poros ($r_1$):</span>
+                  <span id="val-r1">2.0 m</span>
+                </div>
+                <input type="range" id="slider-r1" min="0.5" max="3.0" step="0.1" value="2.0" />
+                <div style="font-size: 0.85rem; margin-top: 0.4rem; font-weight: 700; color: #0369a1;">
+                  Torsi Kiri ($\tau_{\text{CCW}}$) = <span id="out-tau1">600</span> Nm
+                </div>
+              </div>
+
+              <div class="control-group">
+                <h4 style="color: #e11d48; margin-bottom: 0.5rem;">🔴 Sisi Kanan (Searah Jarum Jam / CW)</h4>
+                <div class="control-label">
+                  <span>Gaya Kanan ($F_2$):</span>
+                  <span id="val-f2">200 N</span>
+                </div>
+                <input type="range" id="slider-f2" min="50" max="600" step="10" value="200" />
+
+                <div class="control-label" style="margin-top: 0.6rem;">
+                  <span>Jarak ke Poros ($r_2$):</span>
+                  <span id="val-r2">2.0 m</span>
+                </div>
+                <input type="range" id="slider-r2" min="0.5" max="3.0" step="0.1" value="2.0" />
+                <div style="font-size: 0.85rem; margin-top: 0.4rem; font-weight: 700; color: #be123c;">
+                  Torsi Kanan ($\tau_{\text{CW}}$) = <span id="out-tau2">400</span> Nm
+                </div>
+              </div>
+
+              <div style="background: var(--navy-dark); color: var(--white); padding: 0.75rem; border-radius: 8px; font-size: 0.88rem;">
+                <div>Resultan Torsi ($\Sigma\tau = \tau_{\text{CW}} - \tau_{\text{CCW}}$): <strong id="out-net-tau" style="color: var(--accent-yellow);">-200 Nm</strong></div>
+                <div>Syarat Setimbang: <strong>$\Sigma\tau = 0$</strong></div>
+              </div>
+
+              <div class="btn-group">
+                <button class="btn-navy" onclick="resetSeesaw()">🔄 RESET SIMULASI</button>
+                <button class="btn-secondary" onclick="randomizeSeesaw()">🎲 COBA LAGI (ACAK)</button>
+                <button class="btn-primary" style="margin-top: 0.3rem;" onclick="toggleSeesawExplanation()">💡 TAMPILKAN PEMBAHASAN</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIMULASI 2: TANGGA BERSANDAR PADA DINDING LICIN & LANTAI KASAR -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Simulasi 2: Tangga Bersandar pada Dinding (Keseimbangan Translasi &amp; Rotasi)</h2>
+              <p style="font-size: 0.88rem; color: var(--text-muted);">
+                Ubah sudut kemiringan tangga ($\theta$) dan koefisien gesek lantai ($\mu_s$) untuk mengamati apakah tangga tetap setimbang atau tergelincir!
+              </p>
+            </div>
+          </div>
+
+          <div class="sim-layout">
+            <div>
+              <div class="canvas-container">
+                <canvas id="ladderCanvas" width="640" height="320"></canvas>
+              </div>
+              <div id="ladder-feedback" class="status-banner status-balanced">
+                ✅ TANGGA SETIMBANG (ΣFx = 0, ΣFy = 0, Στ = 0)
+              </div>
+            </div>
+
+            <div class="sim-controls">
+              <div class="control-group">
+                <div class="control-label">
+                  <span>Sudut Kemiringan Tangga ($\theta$):</span>
+                  <span id="val-ladder-angle">60°</span>
+                </div>
+                <input type="range" id="slider-ladder-angle" min="25" max="80" step="1" value="60" />
+
+                <div class="control-label" style="margin-top: 0.7rem;">
+                  <span>Koefisien Gesek Statis Lantai ($\mu_s$):</span>
+                  <span id="val-ladder-mu">0.45</span>
+                </div>
+                <input type="range" id="slider-ladder-mu" min="0.10" max="0.90" step="0.05" value="0.45" />
+              </div>
+
+              <div class="info-box" style="font-size: 0.85rem;">
+                <strong>Analisis Gaya Tangga ($W = 200\text{ N}$):</strong>
+                <ul style="margin-left: 1.1rem; margin-top: 0.3rem;">
+                  <li>Gaya Normal Lantai ($N_A = W$): <strong id="out-na">200 N</strong></li>
+                  <li>Gaya Normal Dinding ($N_B$): <strong id="out-nb">57.7 N</strong></li>
+                  <li>Gaya Gesek Maksimum Lantai ($f_{s,\max} = \mu_s N_A$): <strong id="out-fmax">90.0 N</strong></li>
+                  <li>Syarat Tidak Tergelincir: <strong>$f_{s,\max} \ge N_B$</strong></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 3: LABORATORIUM EKSPERIMEN VIRTUAL & INTEGRASI GOOGLE DOCS
+           ==================================================================== -->
+      <section id="tab-eksperimen" class="tab-section">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Laboratorium Eksperimen Virtual &amp; LKPD Digital</h2>
+              <p style="font-size: 0.88rem; color: var(--text-muted);">
+                Skenario Penyelidikan: <em>"Bagaimana cara membuat jungkat-jungkit yang tidak seimbang menjadi seimbang?"</em>
+              </p>
+            </div>
+          </div>
+
+          <!-- Toolbar Integrasi Google Docs -->
+          <div class="docs-toolbar">
+            <strong style="color: var(--navy-dark); width: 100%; font-size: 0.9rem;">
+              📄 Integrasi Dokumen Pembelajaran &amp; LKPD (Google Docs):
+            </strong>
+            <a id="btn-open-lkpd" href="#" target="_blank" class="btn-navy" style="text-decoration: none;">
+              🌐 BUKA LKPD DIGITAL
+            </a>
+            <button type="button" class="btn-primary" style="width: auto;" onclick="downloadOfflineLKPD()">
+              ⬇️ UNDUH LKPD (.DOC / HTML)
+            </button>
+            <a id="btn-open-materi-doc" href="#" target="_blank" class="btn-secondary" style="text-decoration: none;">
+              📚 BUKA MATERI PENDUKUNG
+            </a>
+          </div>
+
+          <!-- Langkah-langkah Penyelidikan Ilmiah -->
+          <div class="info-box">
+            <strong>Prosedur Eksperimen Virtual (Gunakan Simulasi 1 pada Tab Simulasi):</strong>
+            <ol class="step-list">
+              <li><strong>Mengamati Kondisi Awal:</strong> Atur gaya kiri $F_1 = 300\text{ N}$ pada jarak $r_1 = 2,0\text{ m}$ dan gaya kanan $F_2 = 200\text{ N}$ pada jarak $r_2 = 2,0\text{ m}$. Amati arah rotasi papan.</li>
+              <li><strong>Mengubah Besar Gaya:</strong> Pertahankan $r_1 = 2,0\text{ m}$ dan $r_2 = 2,0\text{ m}$, ubah besar $F_2$ hingga papan seimbang.</li>
+              <li><strong>Mengubah Jarak Gaya terhadap Titik Tumpu:</strong> Kembalikan $F_1 = 300\text{ N}$ ($r_1 = 2,0\text{ m}$) dan $F_2 = 200\text{ N}$, lalu geser jarak $r_2$ hingga jungkat-jungkit tepat horizontal ($\Sigma\tau = 0$).</li>
+              <li><strong>Mengamati Perubahan Gerak:</strong> Lakukan 3 variasi percobaan bebas di bawah ini dan catat pada tabel pengamatan.</li>
+              <li><strong>Menemukan Hubungan Gaya dan Lengan Gaya:</strong> Bandingkan nilai hasil kali $F_1 \times r_1$ dengan $F_2 \times r_2$ pada setiap percobaan yang seimbang.</li>
+              <li><strong>Menyimpulkan Syarat Keseimbangan Benda Tegar:</strong> Tuliskan kesimpulan ilmiah berdasarkan data eksperimenmu.</li>
+            </ol>
+          </div>
+
+          <!-- Tabel Hasil Pengamatan -->
+          <h4 style="margin-top: 1.2rem; color: var(--navy-dark);">Tabel Hasil Pengamatan Eksperimen</h4>
+          <div style="overflow-x: auto;">
+            <table class="obs-table">
+              <thead>
+                <tr>
+                  <th>Percobaan</th>
+                  <th>Gaya Kiri $F_1$ (N)</th>
+                  <th>Lengan Kiri $r_1$ (m)</th>
+                  <th>Torsi Kiri $\tau_1$ (Nm)</th>
+                  <th>Gaya Kanan $F_2$ (N)</th>
+                  <th>Lengan Kanan $r_2$ (m)</th>
+                  <th>Torsi Kanan $\tau_2$ (Nm)</th>
+                  <th>Kondisi Papan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1</strong></td>
+                  <td><input type="number" id="obs-f1-1" value="300" oninput="calcObsRow(1)" /></td>
+                  <td><input type="number" step="0.1" id="obs-r1-1" value="2.0" oninput="calcObsRow(1)" /></td>
+                  <td id="obs-t1-1">600</td>
+                  <td><input type="number" id="obs-f2-1" value="200" oninput="calcObsRow(1)" /></td>
+                  <td><input type="number" step="0.1" id="obs-r2-1" placeholder="Isi r2" oninput="calcObsRow(1)" /></td>
+                  <td id="obs-t2-1">0</td>
+                  <td id="obs-cond-1">-</td>
+                </tr>
+                <tr>
+                  <td><strong>2</strong></td>
+                  <td><input type="number" id="obs-f1-2" value="400" oninput="calcObsRow(2)" /></td>
+                  <td><input type="number" step="0.1" id="obs-r1-2" value="1.5" oninput="calcObsRow(2)" /></td>
+                  <td id="obs-t1-2">600</td>
+                  <td><input type="number" id="obs-f2-2" value="300" oninput="calcObsRow(2)" /></td>
+                  <td><input type="number" step="0.1" id="obs-r2-2" placeholder="Isi r2" oninput="calcObsRow(2)" /></td>
+                  <td id="obs-t2-2">0</td>
+                  <td id="obs-cond-2">-</td>
+                </tr>
+                <tr>
+                  <td><strong>3</strong></td>
+                  <td><input type="number" id="obs-f1-3" placeholder="Bebas" oninput="calcObsRow(3)" /></td>
+                  <td><input type="number" step="0.1" id="obs-r1-3" placeholder="Bebas" oninput="calcObsRow(3)" /></td>
+                  <td id="obs-t1-3">0</td>
+                  <td><input type="number" id="obs-f2-3" placeholder="Bebas" oninput="calcObsRow(3)" /></td>
+                  <td><input type="number" step="0.1" id="obs-r2-3" placeholder="Bebas" oninput="calcObsRow(3)" /></td>
+                  <td id="obs-t2-3">0</td>
+                  <td id="obs-cond-3">-</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Kolom Pengamatan & Kesimpulan -->
+          <div class="grid-2" style="margin-top: 1rem;">
+            <div class="form-group">
+              <label for="exp-observation">Analisis Data &amp; Pengamatan:</label>
+              <textarea id="exp-observation" rows="4" class="form-control" placeholder="Jelaskan hubungan antara besar gaya (F) dan jarak lengan gaya (r) agar papan kembali setimbang..." oninput="saveDraftState()"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="exp-conclusion">Kesimpulan Ilmiah Peserta Didik:</label>
+              <textarea id="exp-conclusion" rows="4" class="form-control" placeholder="Tuliskan kesimpulanmu mengenai syarat keseimbangan rotasi (Στ = 0)..." oninput="saveDraftState()"></textarea>
+            </div>
+          </div>
+
+          <button type="button" class="btn-navy" onclick="saveExperimentData()">
+            💾 Simpan Hasil Eksperimen &amp; Tandai Selesai
+          </button>
+          <span id="exp-save-msg" style="margin-left: 0.8rem; font-size: 0.88rem; color: var(--success); font-weight: 600;"></span>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 4: LATIHAN SOAL DAN EVALUASI HOTS (10 SOAL + PENALARAN ILMIAH)
+           ==================================================================== -->
+      <section id="tab-evaluasi" class="tab-section">
+        <div class="card">
+          <div class="eval-header-bar">
+            <div>
+              <h2 style="font-size: 1.2rem; color: var(--accent-yellow);">Evaluasi HOTS: Keseimbangan Benda Tegar</h2>
+              <span style="font-size: 0.82rem; color: #cbd5e1;">10 Soal (PG, PG Kompleks, Numerasi &amp; Penalaran C4) • KKTP: 75</span>
+            </div>
+            <div class="timer-badge" id="eval-timer">⏱️ 25:00</div>
+          </div>
+
+          <form id="eval-form">
+            <div id="questions-container"></div>
+
+            <div class="btn-group" style="margin-top: 1.5rem;">
+              <button type="submit" class="btn-primary" style="flex: 1;">
+                📊 SUBMIT EVALUASI &amp; KIRIM KE SPREADSHEET
+              </button>
+              <button type="button" class="btn-secondary" onclick="resetEvaluation()">
+                🔄 Ulangi Evaluasi
+              </button>
+            </div>
+          </form>
+
+          <!-- Panel Ringkasan Skor, Penguasaan & Rekomendasi -->
+          <div id="result-summary" class="result-summary">
+            <div style="display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
+              <div class="score-circle">
+                <span id="final-score-num">0</span>
+                <small style="font-size: 0.7rem; color: #fff;">SKOR</small>
+              </div>
+              <div style="flex: 1;">
+                <h3 id="result-title" style="color: var(--accent-yellow); font-size: 1.35rem;">Hasil Evaluasi</h3>
+                <p id="result-student-meta" style="font-size: 0.9rem; color: #e2e8f0; margin: 0.3rem 0;"></p>
+                <p id="result-mastery" style="font-size: 0.95rem; font-weight: 600;"></p>
+                <div id="result-recommendation" style="margin-top: 0.6rem; background: rgba(255,255,255,0.1); padding: 0.75rem; border-radius: 8px; font-size: 0.88rem;"></div>
+              </div>
+            </div>
+
+            <div style="margin-top: 1.2rem; display: flex; gap: 0.8rem; flex-wrap: wrap; align-items: center;">
+              <button type="button" class="btn-primary" style="width: auto;" onclick="window.print()">
+                🖨️ Cetak Hasil Evaluasi (PDF / Print)
+              </button>
+              <span id="sheets-sync-status" style="font-size: 0.88rem; color: #fde047;"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       MODAL PETUNJUK PENGGUNAAN & KONFIGURASI GURU
+       ======================================================================== -->
+  <div id="guide-modal" class="modal-overlay" onclick="closeGuideModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.7rem; margin-bottom: 1rem;">
+        <h3 style="color: var(--navy-dark);">📖 Petunjuk Penggunaan Laboratorium Digital</h3>
+        <button class="btn-sm btn-secondary" onclick="closeGuideModal()">✕</button>
+      </div>
+      <ol style="margin-left: 1.3rem; font-size: 0.92rem; line-height: 1.7;">
+        <li><strong>Identitas Peserta Didik:</strong> Isi Nama Lengkap, Kelas, dan Nomor Absen pada halaman beranda sebelum masuk.</li>
+        <li><strong>Materi Pembelajaran:</strong> Pelajari konsep A sampai E, amati ilustrasi SVG, pelajari contoh soal, lalu klik <em>Tandai Materi Selesai</em>.</li>
+        <li><strong>Simulasi Interaktif:</strong> Geser slider Gaya ($F$) dan Jarak ($r$) pada simulasi jungkat-jungkit hingga $\Sigma\tau = 0$. Uji juga keseimbangan tangga bersandar.</li>
+        <li><strong>Eksperimen Virtual &amp; LKPD:</strong> Lakukan penyelidikan, isi tabel pengamatan serta kesimpulan, atau buka/unduh LKPD Google Docs.</li>
+        <li><strong>Evaluasi HOTS:</strong> Kerjakan 10 soal analisis dan numerasi beserta alasan ilmiahnya sebelum waktu habis. Hasil otomatis dinilai dan dikirim ke database Spreadsheet guru.</li>
+      </ol>
+      <div style="margin-top: 1.2rem; text-align: right;">
+        <button class="btn-navy" onclick="closeGuideModal()">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       JAVASCRIPT: LOGIKA FISIKA, SIMULASI CANVAS, EVALUASI & INTEGRASI GOOGLE
+       ======================================================================== -->
+  <script>
+    /* ========================================================================
+       KONFIGURASI GURU (EDIT BAGIAN INI SETELAH DEPLOYMENT GOOGLE APPS SCRIPT)
+       ======================================================================== */
+    const CONFIG = {
+      NAMA_GURU: "Drs. Budi Santoso, M.Pd. (Guru Fisika SMA)",
+      SEKOLAH: "SMA Negeri 1 Nusantara",
+      TAHUN_AJARAN: "2026/2027",
+      KKTP: 75, // Kriteria Ketercapaian Tujuan Pembelajaran
+      // Ganti URL di bawah ini dengan URL Web App Google Apps Script Anda yang sudah di-deploy:
+      GOOGLE_SCRIPT_WEBAPP_URL: "MASUKKAN_URL_WEB_APP_GOOGLE_APPS_SCRIPT_DI_SINI",
+      // Ganti URL di bawah ini dengan tautan Google Docs LKPD & Materi Anda:
+      GOOGLE_DOCS_LKPD_URL: "https://docs.google.com/document/u/0/",
+      GOOGLE_DOCS_MATERI_URL: "https://docs.google.com/document/u/0/"
+    };
+
+    /* ========================================================================
+       BANK 10 SOAL HOTS KESEIMBANGAN BENDA TEGAR (TERUJI SECARA MATEMATIS)
+       ======================================================================== */
+    const QUESTIONS_DATA = [
+      {
+        id: 1,
+        type: "Numerasi Fisika (C3)",
+        topic: "Keseimbangan Jungkat-Jungkit",
+        question: "Seorang anak dengan berat 300 N duduk pada jarak 2 meter dari titik tumpu jungkat-jungkit. Seorang anak lainnya memiliki berat 200 N. Tentukan jarak yang harus ditempati anak kedua agar jungkat-jungkit berada dalam kondisi seimbang, jika kedua gaya bekerja tegak lurus terhadap papan!",
+        options: [
+          "1,5 meter dari titik tumpu",
+          "2,0 meter dari titik tumpu",
+          "2,5 meter dari titik tumpu",
+          "3,0 meter dari titik tumpu"
+        ],
+        correct: [3], // 300 * 2 = 200 * r2 => r2 = 600 / 200 = 3.0 m
+        explanation: "Syarat keseimbangan rotasi: Στ = 0 ⇒ τ₁ = τ₂ ⇒ F₁ × r₁ = F₂ × r₂ ⇒ 300 N × 2 m = 200 N × r₂ ⇒ r₂ = 600 / 200 = 3,0 meter."
+      },
+      {
+        id: 2,
+        type: "Analisis Konsep (C4)",
+        topic: "Momen Gaya (Torsi)",
+        question: "Gagang pintu selalu dipasang di bagian tepi daun pintu yang paling jauh dari engsel, bukan di bagian tengah daun pintu. Analisis alasan Fisika yang paling tepat di balik desain ini adalah...",
+        options: [
+          "Memperkecil gaya gesek pada engsel sehingga pintu tidak berbunyi",
+          "Memperbesar lengan gaya (r) sehingga momen gaya (τ) yang dihasilkan besar meski gaya dorong (F) kecil",
+          "Memperkecil momen inersia pintu agar massa pintu berkurang",
+          "Membuat sudut dorongan selalu 0° terhadap daun pintu"
+        ],
+        correct: [1],
+        explanation: "Berdasarkan τ = F × r × sin θ, memperbesar jarak dari poros (r) akan memperbesar momen gaya (τ) untuk gaya (F) yang sama, sehingga pintu jauh lebih ringan saat dibuka."
+      },
+      {
+        id: 3,
+        type: "Pilihan Ganda Kompleks (C4)",
+        topic: "Syarat Keseimbangan Benda Tegar",
+        question: "Pilih DUA pernyataan yang BENAR mengenai syarat mutlak sebuah benda tegar berada dalam keadaan keseimbangan statis!",
+        isComplex: true,
+        options: [
+          "Resultan seluruh gaya yang bekerja pada sumbu X dan sumbu Y sama dengan nol (ΣFx = 0 dan ΣFy = 0)",
+          "Benda harus selalu berada di ruang hampa udara tanpa gaya gravitasi",
+          "Resultan momen gaya (torsi) terhadap sembarang titik poros sama dengan nol (Στ = 0)",
+          "Gaya yang bekerja pada sisi kiri harus selalu memiliki besar yang sama dengan gaya di sisi kanan"
+        ],
+        correct: [0, 2],
+        explanation: "Keseimbangan statis benda tegar mensyaratkan tidak adanya gerak translasi (ΣF = 0) dan tidak adanya gerak rotasi (Στ = 0). Besar gaya kiri dan kanan tidak harus sama asalkan hasil kali F × r seimbang."
+      },
+      {
+        id: 4,
+        type: "Numerasi Fisika (C3)",
+        topic: "Momen Gaya dengan Sudut θ",
+        question: "Sebuah batang homogen sepanjang 2 meter diputar dengan poros di salah satu ujungnya. Pada ujung lainnya bekerja gaya F = 50 N yang membentuk sudut 30° terhadap batang (sin 30° = 0,5). Besar momen gaya yang bekerja pada batang adalah...",
+        options: [
+          "25 Nm",
+          "50 Nm",
+          "86,6 Nm",
+          "100 Nm"
+        ],
+        correct: [1], // 50 * 2 * 0.5 = 50 Nm
+        explanation: "τ = F × r × sin θ = 50 N × 2 m × sin 30° = 50 × 2 × 0,5 = 50 Nm."
+      },
+      {
+        id: 5,
+        type: "Analisis Kasus (C4)",
+        topic: "Keseimbangan Tangga Bersandar",
+        question: "Seseorang menaiki tangga homogen yang bersandar pada dinding vertikal yang licin dan bertumpu pada lantai kasar. Semakin tinggi orang tersebut memanjat mendekati ujung atas tangga, tangga menjadi semakin rawan tergelincir karena...",
+        options: [
+          "Berat total sistem berkurang saat posisi orang semakin tinggi",
+          "Lengan gaya berat orang terhadap titik tumpu lantai membesar sehingga memperbesar torsi yang mendorong dinding, menuntut gaya gesek lantai lebih besar",
+          "Gaya normal lantai meningkat drastis melebihi berat tangga dan orang",
+          "Dinding licin menghasilkan gaya gesek ke atas yang menarik tangga"
+        ],
+        correct: [1],
+        explanation: "Saat orang naik semakin tinggi, jarak horizontal berat orang terhadap poros di lantai membesar. Hal ini memperbesar torsi searah jarum jam sehingga gaya normal dinding (NB) membesar. Agar ΣFx = 0, gaya gesek lantai (fs) harus ikut membesar hingga melampaui batas maksimumnya."
+      },
+      {
+        id: 6,
+        type: "Analisis Konsep (C4)",
+        topic: "Jenis-Jenis Keseimbangan",
+        question: "Sebuah kerucut pejal diletakkan berdiri di atas ujung runcingnya di permukaan meja datar. Jika disentuh sedikit saja, kerucut langsung roboh dan titik beratnya turun. Kondisi awal kerucut tersebut termasuk jenis keseimbangan...",
+        options: [
+          "Keseimbangan stabil",
+          "Keseimbangan labil",
+          "Keseimbangan netral (indeferen)",
+          "Keseimbangan dinamis"
+        ],
+        correct: [1],
+        explanation: "Keseimbangan labil terjadi apabila benda diberi gangguan kecil, titik beratnya turun dan benda tidak mampu kembali ke kedudukan semula."
+      },
+      {
+        id: 7,
+        type: "Numerasi HOTS (C4)",
+        topic: "Keseimbangan Batang Homogen Bermassa",
+        question: "Sebuah papan kayu homogen panjangnya 4 meter dan beratnya 100 N ditumpu tepat di titik tengahnya. Pada ujung kiri digantung beban 200 N, dan pada jarak 1 meter dari ujung kanan digantung beban 300 N. Agar papan setimbang, di mana beban tambahan 100 N harus diletakkan?",
+        options: [
+          "1 meter di sebelah kiri titik tumpu",
+          "1 meter di sebelah kanan titik tumpu",
+          "2 meter di sebelah kanan titik tumpu",
+          "Tepat di atas titik tumpu"
+        ],
+        correct: [1], // Kiri: 200 * 2 = 400 Nm. Kanan: 300 * (2 - 1) = 300 Nm. Kurang 100 Nm di kanan => 100 * r = 100 => r = 1 m kanan.
+        explanation: "Poros di tengah (r_berat papan = 0). Torsi kiri = 200 N × 2 m = 400 Nm. Beban 300 N berjarak 1 m dari ujung kanan berarti berjarak (2 - 1) = 1 m dari tengah, sehingga torsi kanan = 300 N × 1 m = 300 Nm. Agar setimbang, sisi kanan butuh tambahan 100 Nm: 100 N × r = 100 Nm ⇒ r = 1 meter di sebelah kanan titik tumpu."
+      },
+      {
+        id: 8,
+        type: "Pilihan Ganda Kompleks (C4)",
+        topic: "Penerapan Keseimbangan Sehari-hari",
+        question: "Pilih DUA tindakan tepat yang menerapkan prinsip memperbesar momen gaya atau menjaga keseimbangan benda tegar!",
+        isComplex: true,
+        options: [
+          "Menyambung gagang kunci pas dengan pipa besi panjang saat membuka baut roda truk yang macet",
+          "Memegang tongkat sapu tepat di tengah saat menyapu lantai agar sapuan paling kuat",
+          "Meletakkan barang berat di bagian bawah bagasi bus daripada di atap bus agar titik berat rendah (stabil)",
+          "Mendorong pintu tepat di garis engselnya agar pintu cepat terbuka"
+        ],
+        correct: [0, 2],
+        explanation: "Menyambung kunci pas memperbesar lengan gaya r sehingga τ membesar. Menaruh beban berat di bawah menurunkan pusat massa sehingga kendaraan memiliki keseimbangan lebih stabil."
+      },
+      {
+        id: 9,
+        type: "Numerasi Fisika (C3)",
+        topic: "Neraca Lengan Tidak Sama Panjang",
+        question: "Sebuah neraca memiliki lengan kiri sepanjang 20 cm dan lengan kanan sepanjang 25 cm. Jika di piringan kanan diletakkan benda bermassa 400 gram, berapa massa anak timbangan yang harus diletakkan di piringan kiri agar neraca setimbang?",
+        options: [
+          "320 gram",
+          "400 gram",
+          "450 gram",
+          "500 gram"
+        ],
+        correct: [3], // m1 * 20 = 400 * 25 => m1 = 10000 / 20 = 500 g
+        explanation: "Στ = 0 ⇒ m_kiri × g × r_kiri = m_kanan × g × r_kanan ⇒ m_kiri × 20 cm = 400 g × 25 cm ⇒ m_kiri = 10.000 / 20 = 500 gram."
+      },
+      {
+        id: 10,
+        type: "Penalaran Ilmiah (C4)",
+        topic: "Analisis Keseimbangan Jembatan",
+        question: "Sebuah jembatan penyeberangan homogen sepanjang 10 m dengan berat 4.000 N ditopang oleh dua pilar penyangga A dan B di kedua ujungnya. Jika seorang pejalan kaki seberat 600 N berdiri pada jarak 2,5 m dari pilar A, berapakah gaya normal yang ditahan oleh pilar B?",
+        options: [
+          "2.000 N",
+          "2.150 N",
+          "2.450 N",
+          "2.600 N"
+        ],
+        correct: [1], // Poros di A: W_jembatan * 5 + W_orang * 2.5 - N_B * 10 = 0 => 20000 + 1500 = 10 N_B => N_B = 2150 N
+        explanation: "Gunakan titik A sebagai poros (Στ_A = 0): (W_jembatan × 5 m) + (W_orang × 2,5 m) - (N_B × 10 m) = 0 ⇒ (4.000 × 5) + (600 × 2,5) = 10 N_B ⇒ 20.000 + 1.500 = 10 N_B ⇒ N_B = 21.500 / 10 = 2.150 N."
+      }
+    ];
+
+    /* ========================================================================
+       STATE APLIKASI & PENYIMPANAN SEMENTARA (LOCALSTORAGE)
+       ======================================================================== */
+    let appState = {
+      student: { nama: "", kelas: "", absen: "" },
+      progress: {
+        materi: false,
+        simulasi: false,
+        eksperimen: false,
+        evaluasi: false
+      },
+      experiment: {
+        observation: "",
+        conclusion: ""
+      },
+      evaluation: {
+        answers: {},
+        reasons: {},
+        submitted: false,
+        score: 0
+      }
+    };
+
+    let timerInterval = null;
+    let timeRemainingSeconds = 25 * 60; // 25 menit
+
+    // Inisialisasi saat halaman dimuat
+    document.addEventListener("DOMContentLoaded", () => {
+      // Tampilkan identitas guru & tautan Google Docs dari CONFIG
+      document.getElementById("landing-teacher-info").innerHTML =
+        `Pengampu: <strong>${CONFIG.NAMA_GURU}</strong> | ${CONFIG.SEKOLAH}`;
+      document.getElementById("btn-open-lkpd").href = CONFIG.GOOGLE_DOCS_LKPD_URL;
+      document.getElementById("btn-open-materi-doc").href = CONFIG.GOOGLE_DOCS_MATERI_URL;
+
+      // Render soal evaluasi HOTS
+      renderQuestions();
+
+      // Pulihkan sesi sebelumnya jika halaman tidak sengaja dimuat ulang
+      restoreSessionFromStorage();
+
+      // Jalankan inisialisasi simulasi Canvas
+      initSeesawSimulation();
+      initLadderSimulation();
+      calcObsRow(1);
+      calcObsRow(2);
+    });
+
+    /* ========================================================================
+       FUNGSI LOGIN SISWA & NAVIGASI
+       ======================================================================== */
+    document.getElementById("student-login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nama = document.getElementById("input-nama").value.trim();
+      const kelas = document.getElementById("input-kelas").value;
+      const absen = document.getElementById("input-absen").value;
+
+      if (!nama || !kelas || !absen) return;
+
+      appState.student = { nama, kelas, absen };
+      saveDraftState();
+      enterMainApp();
+    });
+
+    function enterMainApp() {
+      document.getElementById("landing-dashboard").style.display = "none";
+      document.getElementById("main-app").style.display = "flex";
+      document.getElementById("header-student-info").innerHTML =
+        `👤 <strong>${appState.student.nama}</strong> | Kelas ${appState.student.kelas} | Absen ${appState.student.absen}`;
+      updateProgressUI();
+      startEvaluationTimer();
+    }
+
+    function returnToLanding() {
+      document.getElementById("main-app").style.display = "none";
+      document.getElementById("landing-dashboard").style.display = "flex";
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-section").forEach((sec) => sec.classList.remove("active"));
+      document.querySelectorAll(".nav-tab").forEach((btn) => btn.classList.remove("active"));
+
+      document.getElementById(tabId).classList.add("active");
+      document.querySelector(`.nav-tab[data-tab="${tabId}"]`).classList.add("active");
+
+      // Tandai simulasi selesai dikunjungi jika siswa membuka tab simulasi
+      if (tabId === "tab-simulasi" && !appState.progress.simulasi) {
+        appState.progress.simulasi = true;
+        updateProgressUI();
+        saveDraftState();
+      }
+    }
+
+    function switchMateriPane(paneId, btnEl) {
+      document.querySelectorAll(".materi-pane").forEach((p) => p.classList.remove("active"));
+      document.querySelectorAll(".sub-pill").forEach((b) => b.classList.remove("active"));
+      document.getElementById(paneId).classList.add("active");
+      btnEl.classList.add("active");
+    }
+
+    function markMateriComplete() {
+      appState.progress.materi = true;
+      updateProgressUI();
+      saveDraftState();
+      alert("✅ Selamat! Modul Materi Pembelajaran telah ditandai selesai.");
+    }
+
+    function updateProgressUI() {
+      const keys = Object.keys(appState.progress);
+      const completedCount = keys.filter((k) => appState.progress[k]).length;
+      const pct = Math.round((completedCount / keys.length) * 100);
+
+      document.getElementById("global-progress-bar").style.width = pct + "%";
+      document.getElementById("global-progress-text").textContent = pct + "%";
+
+      keys.forEach((k) => {
+        const badge = document.getElementById("badge-" + k);
+        if (badge) {
+          badge.classList.toggle("done", appState.progress[k]);
+        }
+      });
+    }
+
+    /* ========================================================================
+       SIMULASI 1: JUNGKAT-JUNGKIT FISIKA (HTML5 CANVAS ANIMATION)
+       ======================================================================== */
+    let seesawAngle = 0; // radian aktual papan
+    let targetSeesawAngle = 0;
+
+    function initSeesawSimulation() {
+      const sliders = ["slider-f1", "slider-r1", "slider-f2", "slider-r2"];
+      sliders.forEach((id) => {
+        document.getElementById(id).addEventListener("input", updateSeesawPhysics);
+      });
+      updateSeesawPhysics();
+      requestAnimationFrame(renderSeesawLoop);
+    }
+
+    function updateSeesawPhysics() {
+      const f1 = parseFloat(document.getElementById("slider-f1").value);
+      const r1 = parseFloat(document.getElementById("slider-r1").value);
+      const f2 = parseFloat(document.getElementById("slider-f2").value);
+      const r2 = parseFloat(document.getElementById("slider-r2").value);
+
+      document.getElementById("val-f1").textContent = f1 + " N";
+      document.getElementById("val-r1").textContent = r1.toFixed(1) + " m";
+      document.getElementById("val-f2").textContent = f2 + " N";
+      document.getElementById("val-r2").textContent = r2.toFixed(1) + " m";
+
+      const tau1 = f1 * r1; // CCW (berlawanan jarum jam)
+      const tau2 = f2 * r2; // CW (searah jarum jam)
+      const netTau = tau2 - tau1; // Positif = miring kanan (CW), Negatif = miring kiri (CCW)
+
+      document.getElementById("out-tau1").textContent = tau1.toFixed(0);
+      document.getElementById("out-tau2").textContent = tau2.toFixed(0);
+      document.getElementById("out-net-tau").textContent =
+        (netTau > 0 ? "+" : "") + netTau.toFixed(0) + " Nm";
+
+      const fb = document.getElementById("seesaw-feedback");
+      if (Math.abs(netTau) < 0.01) {
+        targetSeesawAngle = 0;
+        fb.className = "status-banner status-balanced";
+        fb.innerHTML = "✅ SETIMBANG SEMPURNA! (Στ = 0 Nm | τ kiri = τ kanan)";
+      } else if (netTau < 0) {
+        targetSeesawAngle = -0.24; // Miring kiri (CCW)
+        fb.className = "status-banner status-unbalanced";
+        fb.innerHTML = `↺ TIDAK SETIMBANG — Berputar Berlawanan Arah Jarum Jam (Torsi kiri lebih besar ${Math.abs(netTau).toFixed(0)} Nm)`;
+      } else {
+        targetSeesawAngle = 0.24; // Miring kanan (CW)
+        fb.className = "status-banner status-unbalanced";
+        fb.innerHTML = `↻ TIDAK SETIMBANG — Berputar Searah Jarum Jam (Torsi kanan lebih besar ${netTau.toFixed(0)} Nm)`;
+      }
+
+      // Perbarui kotak pembahasan matematis
+      document.getElementById("seesaw-math-detail").innerHTML = `
+        • Torsi Kiri (CCW): $\\tau_1 = F_1 \\times r_1 = ${f1}\\text{ N} \\times ${r1.toFixed(1)}\\text{ m} = \\mathbf{${tau1.toFixed(0)}\\text{ Nm}}$<br/>
+        • Torsi Kanan (CW): $\\tau_2 = F_2 \\times r_2 = ${f2}\\text{ N} \\times ${r2.toFixed(1)}\\text{ m} = \\mathbf{${tau2.toFixed(0)}\\text{ Nm}}$<br/>
+        • Resultan Torsi: $\\Sigma\\tau = ${tau2.toFixed(0)} - ${tau1.toFixed(0)} = \\mathbf{${netTau.toFixed(0)}\\text{ Nm}}$
+        ${Math.abs(netTau) < 0.01 ? " → <strong>Memenuhi syarat Στ = 0!</strong>" : " → <em>Ubah gaya atau jarak agar Στ = 0.</em>"}
+      `;
+    }
+
+    function renderSeesawLoop() {
+      const canvas = document.getElementById("seesawCanvas");
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Interpolasi halus sudut rotasi papan
+        seesawAngle += (targetSeesawAngle - seesawAngle) * 0.08;
+
+        const cx = w / 2;
+        const cy = 200;
+        const scalePxPerMeter = 85; // 3.0 m = 255 px
+
+        const f1 = parseFloat(document.getElementById("slider-f1").value);
+        const r1 = parseFloat(document.getElementById("slider-r1").value);
+        const f2 = parseFloat(document.getElementById("slider-f2").value);
+        const r2 = parseFloat(document.getElementById("slider-r2").value);
+
+        // Lantai dasar
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(0, 290, w, 50);
+
+        // Penyangga / Titik Tumpu Segitiga
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx - 32, 290);
+        ctx.lineTo(cx + 32, 290);
+        ctx.closePath();
+        ctx.fillStyle = "#ffb703";
+        ctx.fill();
+
+        // Label Titik Tumpu
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("TITIK TUMPU (O)", cx, 312);
+
+        // Simpan konteks untuk rotasi papan jungkat-jungkit
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(seesawAngle);
+
+        // Papan Jungkat-Jungkit (6 meter total = 510 px)
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(-265, -8, 530, 16);
+
+        // Skala meter pada papan
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "10px monospace";
+        for (let m = -3; m <= 3; m++) {
+          const xPos = m * scalePxPerMeter;
+          ctx.fillRect(xPos - 1, -8, 2, 8);
+          if (m !== 0) {
+            ctx.fillText(Math.abs(m) + "m", xPos, 6);
+          }
+        }
+
+        // Beban Kiri (Biru)
+        const x1 = -r1 * scalePxPerMeter;
+        const size1 = 26 + (f1 / 600) * 26;
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(x1 - size1 / 2, -8 - size1, size1, size1);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText(f1 + "N", x1, -8 - size1 / 2 + 4);
+
+        // Vektor Gaya Kiri ke Bawah
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x1, 10);
+        ctx.lineTo(x1, 45);
+        ctx.stroke();
+
+        // Beban Kanan (Merah Muda)
+        const x2 = r2 * scalePxPerMeter;
+        const size2 = 26 + (f2 / 600) * 26;
+        ctx.fillStyle = "#fb7185";
+        ctx.fillRect(x2 - size2 / 2, -8 - size2, size2, size2);
+        ctx.fillStyle = "#0f172a";
+        ctx.fillText(f2 + "N", x2, -8 - size2 / 2 + 4);
+
+        // Vektor Gaya Kanan ke Bawah
+        ctx.strokeStyle = "#fb7185";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x2, 10);
+        ctx.lineTo(x2, 45);
+        ctx.stroke();
+
+        // Poros tengah
+        ctx.beginPath();
+        ctx.arc(0, 0, 6, 0, Math.PI * 2);
+        ctx.fillStyle = "#0a192f";
+        ctx.fill();
+
+        ctx.restore();
+
+        // Indikator Panah Arah Putaran di pojok atas canvas
+        ctx.font = "bold 13px sans-serif";
+        ctx.fillStyle = "#38bdf8";
+        ctx.textAlign = "left";
+        ctx.fillText(`↺ τ Kiri (CCW): ${(f1 * r1).toFixed(0)} Nm`, 18, 28);
+
+        ctx.fillStyle = "#fb7185";
+        ctx.textAlign = "right";
+        ctx.fillText(`↻ τ Kanan (CW): ${(f2 * r2).toFixed(0)} Nm`, w - 18, 28);
+      }
+      requestAnimationFrame(renderSeesawLoop);
+    }
+
+    function resetSeesaw() {
+      document.getElementById("slider-f1").value = 300;
+      document.getElementById("slider-r1").value = 2.0;
+      document.getElementById("slider-f2").value = 200;
+      document.getElementById("slider-r2").value = 2.0;
+      updateSeesawPhysics();
+    }
+
+    function randomizeSeesaw() {
+      const f1 = (Math.floor(Math.random() * 8) + 2) * 50; // 100 - 450 N
+      const r1 = ((Math.floor(Math.random() * 5) + 2) * 0.5).toFixed(1); // 1.0 - 3.0 m
+      const f2 = (Math.floor(Math.random() * 8) + 2) * 50;
+      const r2 = ((Math.floor(Math.random() * 5) + 1) * 0.5).toFixed(1);
+
+      document.getElementById("slider-f1").value = f1;
+      document.getElementById("slider-r1").value = r1;
+      document.getElementById("slider-f2").value = f2;
+      document.getElementById("slider-r2").value = r2;
+      updateSeesawPhysics();
+    }
+
+    function toggleSeesawExplanation() {
+      const box = document.getElementById("seesaw-explanation");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+
+    /* ========================================================================
+       SIMULASI 2: TANGGA BERSANDAR PADA DINDING LICIN
+       ======================================================================== */
+    function initLadderSimulation() {
+      document.getElementById("slider-ladder-angle").addEventListener("input", updateLadderPhysics);
+      document.getElementById("slider-ladder-mu").addEventListener("input", updateLadderPhysics);
+      updateLadderPhysics();
+    }
+
+    function updateLadderPhysics() {
+      const angleDeg = parseFloat(document.getElementById("slider-ladder-angle").value);
+      const mu = parseFloat(document.getElementById("slider-ladder-mu").value);
+      const W = 200; // Berat tangga homogen 200 N
+
+      document.getElementById("val-ladder-angle").textContent = angleDeg + "°";
+      document.getElementById("val-ladder-mu").textContent = mu.toFixed(2);
+
+      // Fisika Tangga Homogen: Στ_A = 0 => W * (L/2) cos θ = NB * L sin θ => NB = W / (2 tan θ)
+      const angleRad = (angleDeg * Math.PI) / 180;
+      const NA = W;
+      const NB = W / (2 * Math.tan(angleRad));
+      const fMax = mu * NA;
+      const isBalanced = fMax >= NB;
+
+      document.getElementById("out-na").textContent = NA.toFixed(1) + " N";
+      document.getElementById("out-nb").textContent = NB.toFixed(1) + " N";
+      document.getElementById("out-fmax").textContent = fMax.toFixed(1) + " N";
+
+      const fb = document.getElementById("ladder-feedback");
+      if (isBalanced) {
+        fb.className = "status-banner status-balanced";
+        fb.innerHTML = `✅ TANGGA SETIMBANG (fs maks ${fMax.toFixed(1)} N ≥ NB ${NB.toFixed(1)} N)`;
+      } else {
+        fb.className = "status-banner status-unbalanced";
+        fb.innerHTML = `⚠️ TANGGA TERGELINCIR! (fs maks ${fMax.toFixed(1)} N < NB ${NB.toFixed(1)} N — Perbesar sudut θ atau μs)`;
+      }
+
+      drawLadderCanvas(angleRad, isBalanced);
+    }
+
+    function drawLadderCanvas(angleRad, isBalanced) {
+      const canvas = document.getElementById("ladderCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const wallX = 160;
+      const floorY = 270;
+      const ladderLen = 210;
+
+      // Dinding Licin & Lantai Kasar
+      ctx.fillStyle = "#475569";
+      ctx.fillRect(wallX - 20, 20, 20, floorY - 20);
+      ctx.fillRect(wallX - 20, floorY, 420, 25);
+
+      // Koordinat ujung tangga
+      const footX = wallX + ladderLen * Math.cos(angleRad);
+      const topY = floorY - ladderLen * Math.sin(angleRad);
+
+      // Gambar Tangga
+      ctx.strokeStyle = isBalanced ? "#ffb703" : "#ef4444";
+      ctx.lineWidth = 8;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(wallX, topY);
+      ctx.lineTo(footX, floorY);
+      ctx.stroke();
+
+      // Vektor Berat W di tengah tangga
+      const midX = (wallX + footX) / 2;
+      const midY = (topY + floorY) / 2;
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(midX, midY);
+      ctx.lineTo(midX, midY + 45);
+      ctx.stroke();
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "bold 12px sans-serif";
+      ctx.fillText("W = 200 N", midX + 8, midY + 35);
+
+      // Vektor Gaya Normal Lantai NA (ke atas) & Gesek fs (ke kiri)
+      ctx.strokeStyle = "#10b981";
+      ctx.beginPath();
+      ctx.moveTo(footX, floorY);
+      ctx.lineTo(footX, floorY - 45);
+      ctx.moveTo(footX, floorY);
+      ctx.lineTo(footX - 45, floorY);
+      ctx.stroke();
+      ctx.fillStyle = "#10b981";
+      ctx.fillText("NA", footX + 8, floorY - 30);
+      ctx.fillText("fs", footX - 42, floorY - 8);
+
+      // Vektor Gaya Normal Dinding NB (ke kanan)
+      ctx.strokeStyle = "#fb7185";
+      ctx.beginPath();
+      ctx.moveTo(wallX, topY);
+      ctx.lineTo(wallX + 45, topY);
+      ctx.stroke();
+      ctx.fillStyle = "#fb7185";
+      ctx.fillText("NB", wallX + 48, topY + 4);
+    }
+
+    /* ========================================================================
+       EKSPERIMEN VIRTUAL & UNDUH LKPD OFFLINE
+       ======================================================================== */
+    function calcObsRow(row) {
+      const f1 = parseFloat(document.getElementById(`obs-f1-${row}`).value) || 0;
+      const r1 = parseFloat(document.getElementById(`obs-r1-${row}`).value) || 0;
+      const f2 = parseFloat(document.getElementById(`obs-f2-${row}`).value) || 0;
+      const r2 = parseFloat(document.getElementById(`obs-r2-${row}`).value) || 0;
+
+      const t1 = f1 * r1;
+      const t2 = f2 * r2;
+
+      document.getElementById(`obs-t1-${row}`).textContent = t1.toFixed(0);
+      document.getElementById(`obs-t2-${row}`).textContent = t2.toFixed(0);
+
+      const condEl = document.getElementById(`obs-cond-${row}`);
+      if (t1 === 0 && t2 === 0) {
+        condEl.textContent = "-";
+      } else if (Math.abs(t1 - t2) < 0.1) {
+        condEl.innerHTML = "<strong style='color:#10b981'>Setimbang (Στ = 0)</strong>";
+      } else {
+        condEl.innerHTML = "<span style='color:#ef4444'>Tidak Setimbang</span>";
+      }
+    }
+
+    function saveExperimentData() {
+      const obs = document.getElementById("exp-observation").value.trim();
+      const conc = document.getElementById("exp-conclusion").value.trim();
+
+      if (!obs || !conc) {
+        alert("⚠️ Mohon lengkapi kolom Analisis Data dan Kesimpulan Ilmiah terlebih dahulu.");
+        return;
+      }
+
+      appState.experiment = { observation: obs, conclusion: conc };
+      appState.progress.eksperimen = true;
+      updateProgressUI();
+      saveDraftState();
+
+      document.getElementById("exp-save-msg").textContent =
+        "✓ Data eksperimen tersimpan dan siap dikirim bersama hasil evaluasi!";
+    }
+
+    function downloadOfflineLKPD() {
+      const content = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>LKPD Keseimbangan Benda Tegar</title></head>
+        <body style="font-family: Arial, sans-serif; line-height: 1.5;">
+          <h2 style="text-align:center;">LEMBAR KERJA PESERTA DIDIK (LKPD) DIGITAL</h2>
+          <h3 style="text-align:center;">DINAMIKA GERAK ROTASI – KESEIMBANGAN BENDA TEGAR</h3>
+          <hr/>
+          <p><strong>Nama Peserta Didik:</strong> ${appState.student.nama || "........................................"}</p>
+          <p><strong>Kelas / No. Absen:</strong> ${appState.student.kelas || "........"} / ${appState.student.absen || "........"}</p>
+          <h4>A. Tujuan Eksperimen</h4>
+          <p>Menganalisis hubungan antara gaya (F), lengan gaya (r), dan momen gaya (τ) untuk mencapai syarat keseimbangan benda tegar (Στ = 0).</p>
+          <h4>B. Rumusan Masalah</h4>
+          <p>Bagaimana cara membuat jungkat-jungkit yang tidak seimbang menjadi seimbang?</p>
+          <h4>C. Hipotesis</h4>
+          <p>........................................................................................................................</p>
+          <h4>D. Tabel Hasil Pengamatan</h4>
+          <table border="1" cellpadding="6" cellspacing="0" width="100%">
+            <tr><th>No</th><th>F1 (N)</th><th>r1 (m)</th><th>τ1 (Nm)</th><th>F2 (N)</th><th>r2 (m)</th><th>τ2 (Nm)</th><th>Kondisi</th></tr>
+            <tr><td>1</td><td>300</td><td>2.0</td><td>600</td><td>200</td><td>...</td><td>...</td><td>...</td></tr>
+            <tr><td>2</td><td>400</td><td>1.5</td><td>600</td><td>300</td><td>...</td><td>...</td><td>...</td></tr>
+            <tr><td>3</td><td>...</td><td>...</td><td>...</td><td>...</td><td>...</td><td>...</td><td>...</td></tr>
+          </table>
+          <h4>E. Analisis Data</h4>
+          <p>${document.getElementById("exp-observation").value || "........................................................................................................................"}</p>
+          <h4>F. Kesimpulan</h4>
+          <p>${document.getElementById("exp-conclusion").value || "........................................................................................................................"}</p>
+        </body></html>
+      `;
+      const blob = new Blob(['\ufeff', content], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `LKPD_Fisika_${appState.student.nama || "Siswa"}.doc`;
+      a.click();
+    }
+
+    /* ========================================================================
+       SISTEM EVALUASI HOTS, TIMER & INTEGRASI GOOGLE SPREADSHEET
+       ======================================================================== */
+    function renderQuestions() {
+      const container = document.getElementById("questions-container");
+      container.innerHTML = "";
+
+      QUESTIONS_DATA.forEach((q, idx) => {
+        const inputType = q.isComplex ? "checkbox" : "radio";
+        let optionsHtml = "";
+
+        q.options.forEach((opt, optIdx) => {
+          optionsHtml += `
+            <label class="option-label">
+              <input type="${inputType}" name="q_${q.id}" value="${optIdx}" onchange="handleAnswerChange(${q.id})" />
+              <span>${String.fromCharCode(65 + optIdx)}. ${opt}</span>
+            </label>
+          `;
+        });
+
+        container.innerHTML += `
+          <div class="question-card" id="qcard_${q.id}">
+            <div class="q-meta">
+              <strong>Soal No. ${idx + 1}</strong>
+              <span class="q-badge">${q.type} • ${q.topic}</span>
+            </div>
+            <p style="margin-bottom: 0.8rem; font-weight: 500;">${q.question}</p>
+            <div>${optionsHtml}</div>
+            <textarea id="reason_${q.id}" rows="2" class="reason-input"
+              placeholder="Tuliskan alasan ilmiah / langkah perhitunganmu untuk soal ini..."
+              oninput="handleReasonChange(${q.id})"></textarea>
+            <div class="feedback-box" id="fb_${q.id}"></div>
+          </div>
+        `;
+      });
+    }
+
+    function handleAnswerChange(qId) {
+      const checked = Array.from(document.querySelectorAll(`input[name="q_${qId}"]:checked`))
+        .map((el) => parseInt(el.value));
+      appState.evaluation.answers[qId] = checked;
+      saveDraftState();
+    }
+
+    function handleReasonChange(qId) {
+      appState.evaluation.reasons[qId] = document.getElementById(`reason_${qId}`).value;
+      saveDraftState();
+    }
+
+    function startEvaluationTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (appState.evaluation.submitted) {
+          clearInterval(timerInterval);
+          return;
+        }
+        timeRemainingSeconds--;
+        if (timeRemainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          evaluateQuiz(true);
+          return;
+        }
+        const m = Math.floor(timeRemainingSeconds / 60).toString().padStart(2, "0");
+        const s = (timeRemainingSeconds % 60).toString().padStart(2, "0");
+        document.getElementById("eval-timer").textContent = `⏱️ ${m}:${s}`;
+      }, 1000);
+    }
+
+    document.getElementById("eval-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      evaluateQuiz(false);
+    });
+
+    function evaluateQuiz(isAutoTimeout) {
+      let correctCount = 0;
+      const weakTopics = new Set();
+      const studentAnswersSummary = [];
+
+      QUESTIONS_DATA.forEach((q) => {
+        const userAns = (appState.evaluation.answers[q.id] || []).sort();
+        const correctAns = [...q.correct].sort();
+        const isCorrect =
+          userAns.length === correctAns.length &&
+          userAns.every((val, index) => val === correctAns[index]);
+
+        const fbBox = document.getElementById(`fb_${q.id}`);
+        fbBox.style.display = "block";
+
+        if (isCorrect) {
+          correctCount++;
+          fbBox.className = "feedback-box feedback-correct";
+          fbBox.innerHTML = `✅ <strong>Jawaban Benar!</strong><br/>${q.explanation}`;
+        } else {
+          weakTopics.add(q.topic);
+          fbBox.className = "feedback-box feedback-wrong";
+          const correctLetters = correctAns.map((i) => String.fromCharCode(65 + i)).join(", ");
+          fbBox.innerHTML = `❌ <strong>Kurang Tepat (Kunci: ${correctLetters}).</strong><br/>${q.explanation}`;
+        }
+
+        const ansLetter = userAns.length > 0 ? userAns.map((i) => String.fromCharCode(65 + i)).join("+") : "-";
+        const reasonTxt = (appState.evaluation.reasons[q.id] || "").trim();
+        studentAnswersSummary.push(`No.${q.id}:[${ansLetter}] (${reasonTxt || "tanpa alasan"})`);
+      });
+
+      const finalScore = Math.round((correctCount / QUESTIONS_DATA.length) * 100);
+      const isPassed = finalScore >= CONFIG.KKTP;
+
+      appState.evaluation.submitted = true;
+      appState.evaluation.score = finalScore;
+      appState.progress.evaluasi = true;
+      updateProgressUI();
+      saveDraftState();
+
+      // Tampilkan Ringkasan Hasil
+      const resBox = document.getElementById("result-summary");
+      resBox.style.display = "block";
+      document.getElementById("final-score-num").textContent = finalScore;
+      document.getElementById("result-title").textContent = isPassed
+        ? "🎉 TUNTAS! Penguasaan Konsep Sangat Baik"
+        : "📚 BELUM TUNTAS — Perlu Pendalaman Materi";
+
+      document.getElementById("result-student-meta").textContent =
+        `Peserta Didik: ${appState.student.nama} | Kelas: ${appState.student.kelas} | Absen: ${appState.student.absen}`;
+
+      document.getElementById("result-mastery").textContent =
+        `Persentase Penguasaan Materi: ${finalScore}% (${correctCount} dari ${QUESTIONS_DATA.length} soal benar) | Status: ${isPassed ? "TUNTAS" : "REMEDIAL"}`;
+
+      const recBox = document.getElementById("result-recommendation");
+      if (weakTopics.size === 0) {
+        recBox.innerHTML = "<strong>Rekomendasi Belajar:</strong> Luar biasa! Kamu telah menguasai seluruh indikator Keseimbangan Benda Tegar. Lanjutkan ke eksplorasi soal olimpiade atau proyek jembatan miniatur.";
+      } else {
+        recBox.innerHTML = `<strong>Rekomendasi Materi yang Perlu Dipelajari Kembali:</strong><br/>• ${Array.from(weakTopics).join("<br/>• ")}`;
+      }
+
+      resBox.scrollIntoView({ behavior: "smooth" });
+
+      // Kirim data ke Google Spreadsheet via Google Apps Script Web App
+      sendDataToGoogleSheets({
+        nama: appState.student.nama,
+        kelas: appState.student.kelas,
+        absen: appState.student.absen,
+        tanggal: new Date().toLocaleString("id-ID"),
+        skor: finalScore,
+        jawaban: studentAnswersSummary.join(" | "),
+        hasil_eksperimen: appState.experiment.observation || document.getElementById("exp-observation").value || "-",
+        kesimpulan: appState.experiment.conclusion || document.getElementById("exp-conclusion").value || "-",
+        status: isPassed ? "Tuntas" : "Belum Tuntas"
+      });
+    }
+
+    function sendDataToGoogleSheets(payload) {
+      const statusEl = document.getElementById("sheets-sync-status");
+      if (!CONFIG.GOOGLE_SCRIPT_WEBAPP_URL || CONFIG.GOOGLE_SCRIPT_WEBAPP_URL.includes("MASUKKAN_URL")) {
+        statusEl.textContent = "ℹ️ Mode Offline/Lokal: URL Google Apps Script belum dikonfigurasi oleh guru.";
+        return;
+      }
+
+      statusEl.textContent = "⏳ Mengirim hasil evaluasi ke Google Spreadsheet...";
+
+      fetch(CONFIG.GOOGLE_SCRIPT_WEBAPP_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+        .then(() => {
+          statusEl.textContent = "✅ Data hasil evaluasi & eksperimen berhasil terkirim ke Google Spreadsheet!";
+        })
+        .catch((err) => {
+          console.error(err);
+          statusEl.textContent = "⚠️ Gagal terhubung ke server Spreadsheet. Silakan cetak hasil evaluasi sebagai bukti.";
+        });
+    }
+
+    function resetEvaluation() {
+      if (!confirm("Apakah kamu yakin ingin mengulang evaluasi dari awal?")) return;
+      appState.evaluation = { answers: {}, reasons: {}, submitted: false, score: 0 };
+      appState.progress.evaluasi = false;
+      timeRemainingSeconds = 25 * 60;
+      document.getElementById("result-summary").style.display = "none";
+      renderQuestions();
+      updateProgressUI();
+      saveDraftState();
+      startEvaluationTimer();
+    }
+
+    /* ========================================================================
+       PENYIMPANAN SEMENTARA (AUTO-SAVE LOCALSTORAGE) & MODAL
+       ======================================================================== */
+    function saveDraftState() {
+      try {
+        localStorage.setItem("lab_fisika_rotasi_state", JSON.stringify(appState));
+      } catch (e) {
+        console.warn("Penyimpanan lokal tidak tersedia.");
+      }
+    }
+
+    function restoreSessionFromStorage() {
+      try {
+        const saved = localStorage.getItem("lab_fisika_rotasi_state");
+        if (!saved) return;
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.student && parsed.student.nama) {
+          appState = parsed;
+          document.getElementById("input-nama").value = appState.student.nama;
+          document.getElementById("input-kelas").value = appState.student.kelas;
+          document.getElementById("input-absen").value = appState.student.absen;
+
+          if (appState.experiment) {
+            document.getElementById("exp-observation").value = appState.experiment.observation || "";
+            document.getElementById("exp-conclusion").value = appState.experiment.conclusion || "";
+          }
+
+          // Pulihkan pilihan jawaban & alasan evaluasi
+          Object.keys(appState.evaluation.answers || {}).forEach((qId) => {
+            const vals = appState.evaluation.answers[qId] || [];
+            vals.forEach((v) => {
+              const inp = document.querySelector(`input[name="q_${qId}"][value="${v}"]`);
+              if (inp) inp.checked = true;
+            });
+          });
+          Object.keys(appState.evaluation.reasons || {}).forEach((qId) => {
+            const ta = document.getElementById(`reason_${qId}`);
+            if (ta) ta.value = appState.evaluation.reasons[qId];
+          });
+
+          enterMainApp();
+        }
+      } catch (e) {
+        console.warn("Gagal memulihkan sesi:", e);
+      }
+    }
+
+    function openGuideModal() {
+      document.getElementById("guide-modal").style.display = "flex";
+    }
+
+    function closeGuideModal() {
+      document.getElementById("guide-modal").style.display = "none";
+    }
+  </script>
+</body>
+</html>
